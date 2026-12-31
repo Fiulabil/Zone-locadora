@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Zone Locadora</title>
+  <meta name="theme-color" content="#0b0d12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Zone Locadora" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link id="pwa-icon" rel="icon" type="image/png" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" />
+  <link id="pwa-manifest" rel="manifest" />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #151923;
+      --surface-hover: #1e2433;
+      --border: #283044;
+      --primary: #e50914;
+      --primary-hover: #ff1e29;
+      --accent: #00d4ff;
+      --text: #f3f5f8;
+      --muted: #9aa4b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 13, 18, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand h1 {
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+    .menu-wrapper {
+      position: relative;
+    }
+    .dots-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .dots-btn:hover, .dots-btn.active {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+    .dropdown-menu {
+      position: absolute;
+      top: 48px;
+      right: 0;
+      width: 245px;
+      background: #181d29;
+      border: 1px solid #323c54;
+      border-radius: 10px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 80;
+    }
+    .dropdown-menu.open { display: flex; }
+    .menu-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s ease;
+    }
+    .menu-item:hover { background: var(--surface-hover); }
+    .menu-item.highlight { color: #ff5c64; }
+    .menu-item.green { color: #4ade80; }
+    .menu-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 6px;
+    }
+    #statusBar {
+      display: none;
+      background: #162238;
+      border-bottom: 1px solid #28426e;
+      color: #8cc4ff;
+      padding: 10px 20px;
+      font-size: 0.84rem;
+      text-align: center;
+    }
+    main {
+      padding: 20px 0;
+    }
+    .console-row {
+      margin-bottom: 28px;
+    }
+    .row-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px 10px;
+    }
+    .row-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .row-del-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+    body.manage-mode .row-del-btn { display: inline-flex; color: #f87171; border-color: rgba(248, 113, 113, 0.3); }
+    .cards-track {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 6px 20px 14px;
+      scroll-behavior: smooth;
+    }
+    .cards-track::-webkit-scrollbar { height: 6px; }
+    .cards-track::-webkit-scrollbar-track { background: #10131a; }
+    .cards-track::-webkit-scrollbar-thumb { background: #2c354b; border-radius: 4px; }
+    .game-card {
+      flex: 0 0 156px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+    .cover-box {
+      width: 156px;
+      height: 215px;
+      background: #090b10;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cover-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.15s ease;
+    }
+    .card-actions {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      display: none;
+      gap: 5px;
+    }
+    body.manage-mode .card-actions { display: flex; }
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(11, 13, 18, 0.9);
+      color: #fff;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn.del { background: rgba(153, 27, 27, 0.92); border-color: #ef4444; }
+    .game-info {
+      padding: 9px 10px;
+    }
+    .game-title {
+      font-size: 0.87rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .empty-platform-hint {
+      padding: 22px 16px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 460px;
+      padding: 20px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal h2 {
+      font-size: 1.12rem;
+      margin-bottom: 14px;
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field input[type="text"], .field select {
+      width: 100%;
+      background: #0d1017;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 11px;
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+    .preview-wrap {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      background: #0d1017;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .preview-box {
+      width: 105px;
+      height: 145px;
+      flex-shrink: 0;
+      background: #000;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+    .preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .sliders { flex: 1; }
+    .sliders input[type="range"] { width: 100%; margin-bottom: 8px; }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .btn {
+      background: #1f2636;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-danger {
+      background: #b91c1c;
+      border-color: #ef4444;
+      color: #fff;
+    }
+    .platform-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #0d1017;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Zone Locadora</h1>
+  </div>
+  <div class="menu-wrapper">
+    <button class="dots-btn" id="menuToggleBtn" aria-label="Menu" onclick="toggleMenu(event)">⋮</button>
+    <div class="dropdown-menu" id="mainDropdown">
+      <button class="menu-item highlight" onclick="menuAction(openAddModal)">➕ Adicionar Jogo</button>
+      <button class="menu-item" onclick="menuAction(openPlatformModal)">🕹️ Plataformas (Adicionar/Remover)</button>
+      <button class="menu-item" id="toggleManageBtn" onclick="menuAction(toggleManageMode)">✏️ Editar Capas e Remover</button>
+      <div class="menu-divider"></div>
+      <button class="menu-item green" id="btnOfflineHtml" onclick="menuAction(downloadStandaloneOffline)">💾 Salvar Cópia com Capas</button>
+    </div>
+  </div>
+</header>
+
+<div id="statusBar"></div>
+
+<main id="catalogContainer"></main>
+
+<div class="modal-backdrop" id="gameModal">
+  <div class="modal">
+    <h2 id="modalTitle">Adicionar Jogo</h2>
+    <input type="hidden" id="editIndex" value="-1" />
+    
+    <div class="field">
+      <label>Nome do Jogo</label>
+      <input type="text" id="gameName" placeholder="Ex: Sonic The Hedgehog" oninput="updatePreview()" />
+    </div>
+
+    <div class="field">
+      <label>Plataforma</label>
+      <select id="gameConsoleSelect" onchange="onSelectConsoleChange()"></select>
+      <input type="text" id="gameConsoleCustom" placeholder="Digite o nome da nova plataforma" style="display:none; margin-top:8px;" oninput="updatePreview()" />
+    </div>
+
+    <div class="field">
+      <label>Link da Capa Oficial (Internet)</label>
+      <input type="text" id="gameCoverUrl" placeholder="https://..." oninput="onUrlInput()" />
+    </div>
+
+    <div class="field">
+      <label>Ou Enviar Imagem do Celular / PC</label>
+      <input type="file" id="gameCoverFile" accept="image/*" onchange="onFileUpload(event)" />
+    </div>
+
+    <div class="preview-wrap">
+      <div class="preview-box">
+        <img id="previewImg" alt="Prévia" />
+      </div>
+      <div class="sliders">
+        <label style="font-size:0.78rem;color:#9aa4b8;">Zoom: <span id="zoomVal">100%</span></label>
+        <input type="range" id="zoomRange" min="100" max="220" value="100" oninput="updateTransform()" />
+
+        <label style="font-size:0.78rem;color:#9aa4b8;">Posição Horizontal: <span id="posXVal">50%</span></label>
+        <input type="range" id="posXRange" min="0" max="100" value="50" oninput="updateTransform()" />
+
+        <label style="font-size:0.78rem;color:#9aa4b8;">Posição Vertical: <span id="posYVal">50%</span></label>
+        <input type="range" id="posYRange" min="0" max="100" value="50" oninput="updateTransform()" />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('gameModal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveGame()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="platformModal">
+  <div class="modal">
+    <h2>Gerenciar Plataformas</h2>
+    
+    <div class="field">
+      <label>Nova Plataforma</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="newPlatformName" placeholder="Ex: PlayStation 1, N64, Arcade..." />
+        <button class="btn btn-primary" onclick="addPlatform()">Adicionar</button>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:16px;">
+      <label>Plataformas Cadastradas</label>
+      <div id="platformListContainer" style="max-height: 260px; overflow-y: auto; margin-top:6px;"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('platformModal')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script id="catalog-seed" type="application/json">
+{
+  "platforms": [
+    "Atari 2600", "C64", "GB", "GBA", "GBC", "GG",
+    "Lynx", "Master System", "Mega Drive", "MSX", "NES", "SNES", "ZX Spectrum"
+  ],
+  "games": [
+    {"console":"Atari 2600","title":"Beamrider","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Atari_-_2600/master/Named_Boxarts/Beamrider%20(USA).png","zoom":100,"posX":50,"posY":50},
+    {"console":"Atari 2600","title":"Frostbite","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Atari_-_2600/master/Named_Boxarts/Frostbite%20(USA).png","zoom":100,"posX":50,"posY":50},
+    {"console":"Atari 2600","title":"Hero","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Atari_-_2600/master/Named_Boxarts/H.E.R.O.%20(USA).png","zoom":100,"posX":50,"posY":50},
+    {"console":"Atari 2600","title":"Yars revenge","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Atari_-_2600/master/Named_Boxarts/Yars'%20Revenge%20(USA).png","zoom":100,"posX":50,"posY":50},
+    {"console":"C64","title":"Bink Frozen","cover":"","zoom":100,"posX":50,"posY":50},
+    {"console":"GB","title":"Donkey kong","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy/master/Named_Boxarts/Donkey%20Kong%20(World)%20(Rev%201)%20(SGB%20Enhanced).png","zoom":100,"posX":50,"posY":50},
+    {"console":"GB","title":"Tetris","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy/master/Named_Boxarts/Tetris%20(World)%20(Rev%201).png","zoom":100,"posX":50,"posY":50},
+    {"console":"GBA","title":"Kong Kong","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Kong%20-%20The%20Animated%20Series%20(USA).png","zoom":100,"posX":50,"posY":50},
+    {"console":"GBC","title":"Mario tennis","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Game_Boy_Color/master/Named_Boxarts/Mario%20Tennis%20(USA).png","zoom":100,"posX":50,"posY":50},
+    {"console":"GG","title":"Fantasy Zone Gear","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Game_Gear/master/Named_Boxarts/Fantasy%20Zone%20(USA%2C%20Europe).png","zoom":100,"posX":50,"posY":50},
+    {"console":"Lynx","title":"Chips Challenge","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Atari_-_Lynx/master/Named_Boxarts/Chip's%20Challenge%20(USA%2C%20Europe).png","zoom":100,"posX":50,"posY":50},
+    {"console":"Lynx","title":"Crystal Mines","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Atari_-_Lynx/master/Named_Boxarts/Crystal%20Mines%20II%20(USA%2C%20Europe).png","zoom":100,"posX":50,"posY":50},
+    {"console":"Lynx","title":"Dinolympics","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Atari_-_Lynx/master/Named_Boxarts/Dinolympics%20(USA%2C%20Europe).png","zoom":100,"posX":50,"posY":50},
+    {"console":"Lynx","title":"Klax","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Atari_-_Lynx/master/Named_Boxarts/Klax%20(USA%2C%20Europe).png","zoom":100,"posX":50,"posY":50},
+    {"console":"Lynx","title":"Qix","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Atari_-_Lynx/master/Named_Boxarts/Qix%20(USA%2C%20Europe).png","zoom":100,"posX":50,"posY":50},
+    {"console":"Master System","title":"Psycho Fox","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Master_System_-_Mark_III/master/Named_Boxarts/Psycho%20Fox%20(USA%2C%20Europe%2C%20Brazil).png","zoom":100,"posX":50,"posY":50},
+    {"console":"Master System","title":"Wonder Boy III","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Master_System_-_Mark_III/master/Named_Boxarts/Wonder%20Boy%20III%20-%20The%20Dragon's%20Trap%20(USA%2C%20Europe).png","zoom":100,"posX":50,"posY":50},
+    {"console":"Mega Drive","title":"Arapuca","cover":"","zoom":100,"posX":50,"posY":50},
+    {"console":"Mega Drive","title":"Super Fantasy Zone","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Sega_-_Mega_Drive_-_Genesis/master/Named_Boxarts/Super%20Fantasy%20Zone%20(Europe).png","zoom":100,"posX":50,"posY":50},
+    {"console":"MSX","title":"Goonies","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_MSX/master/Named_Boxarts/Goonies%2C%20The%20(Japan).png","zoom":100,"posX":50,"posY":50},
+    {"console":"MSX","title":"Knightmare","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Microsoft_-_MSX/master/Named_Boxarts/Majou%20Densetsu%20-%20Knightmare%20(Japan).png","zoom":100,"posX":50,"posY":50},
+    {"console":"NES","title":"Duck Tales","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_Entertainment_System/master/Named_Boxarts/DuckTales%20(USA).png","zoom":100,"posX":50,"posY":50},
+    {"console":"NES","title":"Flintstones","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_Entertainment_System/master/Named_Boxarts/Flintstones%2C%20The%20-%20The%20Rescue%20of%20Dino%20%26%20Hoppy%20(USA).png","zoom":100,"posX":50,"posY":50},
+    {"console":"NES","title":"Lolo","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Nintendo_Entertainment_System/master/Named_Boxarts/Adventures%20of%20Lolo%20(USA).png","zoom":100,"posX":50,"posY":50},
+    {"console":"SNES","title":"Flintstones","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System/master/Named_Boxarts/Flintstones%2C%20The%20(USA).png","zoom":100,"posX":50,"posY":50},
+    {"console":"SNES","title":"Poki Roki","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Nintendo_-_Super_Nintendo_Entertainment_System/master/Named_Boxarts/Pocky%20%26%20Rocky%20(USA).png","zoom":100,"posX":50,"posY":50},
+    {"console":"ZX Spectrum","title":"Freddy hardest","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Sinclair_-_ZX_Spectrum/master/Named_Boxarts/Freddy%20Hardest%20(Spain).png","zoom":100,"posX":50,"posY":50},
+    {"console":"ZX Spectrum","title":"Gommy","cover":"","zoom":100,"posX":50,"posY":50},
+    {"console":"ZX Spectrum","title":"Kizuna","cover":"","zoom":100,"posX":50,"posY":50},
+    {"console":"ZX Spectrum","title":"R-type","cover":"https://raw.githubusercontent.com/libretro-thumbnails/Sinclair_-_ZX_Spectrum/master/Named_Boxarts/R-Type%20(Europe).png","zoom":100,"posX":50,"posY":50},
+    {"console":"ZX Spectrum","title":"Roshi milk","cover":"","zoom":100,"posX":50,"posY":50}
+  ]
+}
+</script>
+
+<script>
+  const STORAGE_KEY = "zone_locadora_catalog_v4";
+  let state = { platforms: [], games: [] };
+  let tempDataUrl = "";
+  let manageMode = false;
+
+  const CONSOLE_COLORS = {
+    "Master System": ["#1d4ed8", "#0f172a"],
+    "Atari 2600": ["#b91c1c", "#18181b"],
+    "Lynx": ["#c2410c", "#1c1917"],
+    "GBC": ["#7e22ce", "#1e1b4b"],
+    "GB": ["#4d7c0f", "#1a2e05"],
+    "GG": ["#0369a1", "#0c4a6e"],
+    "MSX": ["#0f766e", "#134e4a"],
+    "ZX Spectrum": ["#be123c", "#111827"],
+    "C64": ["#4338ca", "#1e1b4b"],
+    "NES": ["#991b1b", "#171717"],
+    "Mega Drive": ["#1e3a8a", "#090d16"],
+    "SNES": ["#5b21b6", "#1f2937"],
+    "GBA": ["#3730a3", "#0f172a"]
+  };
+
+  function setupAppIconAndManifest() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#0b0d12";
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 512, 512, 110);
+    ctx.fill();
+
+    ctx.strokeStyle = "#e50914";
+    ctx.lineWidth = 18;
+    ctx.beginPath();
+    ctx.roundRect(24, 24, 464, 464, 92);
+    ctx.stroke();
+
+    ctx.fillStyle = "#e50914";
+    ctx.font = "900 185px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("ZL", 256, 245);
+
+    ctx.fillStyle = "#00d4ff";
+    ctx.font = "700 42px sans-serif";
+    ctx.fillText("LOCADORA", 256, 375);
+
+    const iconUrl = canvas.toDataURL("image/png");
+    document.getElementById("pwa-icon").href = iconUrl;
+    document.getElementById("pwa-apple-icon").href = iconUrl;
+
+    const manifest = {
+      name: "Zone Locadora",
+      short_name: "Zone Locadora",
+      start_url: ".",
+      display: "standalone",
+      background_color: "#0b0d12",
+      theme_color: "#0b0d12",
+      icons: [
+        { src: iconUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    document.getElementById("pwa-manifest").href = URL.createObjectURL(manifestBlob);
+  }
+
+  function makeFallbackSVG(title, consoleName) {
+    const colors = CONSOLE_COLORS[consoleName] || ["#334155", "#0f172a"];
+    const safeTitle = (title || "Sem Título").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const safeConsole = (consoleName || "Plataforma").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="330" height="450" viewBox="0 0 330 450">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${colors[0]}"/>
+          <stop offset="100%" stop-color="${colors[1]}"/>
+        </linearGradient>
+      </defs>
+      <rect width="330" height="450" fill="url(#g)"/>
+      <rect x="14" y="14" width="302" height="422" rx="10" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+      <rect x="28" y="32" width="274" height="34" rx="6" fill="rgba(0,0,0,0.45)"/>
+      <text x="165" y="54" fill="#e2e8f0" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle">${safeConsole.toUpperCase()}</text>
+      <circle cx="165" cy="195" r="56" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.25)" stroke-width="2"/>
+      <polygon points="152,172 152,218 190,195" fill="rgba(255,255,255,0.75)"/>
+      <rect x="24" y="305" width="282" height="105" rx="8" fill="rgba(0,0,0,0.55)"/>
+      <text x="165" y="352" fill="#ffffff" font-family="sans-serif" font-size="20" font-weight="bold" text-anchor="middle">${safeTitle}</text>
+      <text x="165" y="384" fill="#94a3b8" font-family="sans-serif" font-size="12" text-anchor="middle">ZONE LOCADORA</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  function sortAlphabetically() {
+    state.platforms.sort((a, b) => a.localeCompare(b, "pt-BR", { sensitivity: "base", numeric: true }));
+    state.games.sort((a, b) => {
+      const cmpConsole = (a.console || "").localeCompare(b.console || "", "pt-BR", { sensitivity: "base", numeric: true });
+      if (cmpConsole !== 0) return cmpConsole;
+      return (a.title || "").localeCompare(b.title || "", "pt-BR", { sensitivity: "base", numeric: true });
+    });
+  }
+
+  function init() {
+    setupAppIconAndManifest();
+    const seedText = document.getElementById("catalog-seed").textContent.trim();
+    const seedData = JSON.parse(seedText);
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed && Array.isArray(parsed.games)) {
+          state = parsed;
+          if (!Array.isArray(state.platforms)) {
+            state.platforms = [...new Set(state.games.map(g => g.console))];
+          }
+        } else {
+          state = seedData;
+        }
+      } catch (e) {
+        state = seedData;
+      }
+    } else {
+      state = seedData;
+    }
+    syncPlatformsFromGames();
+    sortAlphabetically();
+    render();
+  }
+
+  function syncPlatformsFromGames() {
+    state.games.forEach(g => {
+      if (g.console && !state.platforms.includes(g.console)) {
+        state.platforms.push(g.console);
+      }
+    });
+  }
+
+  function persist() {
+    sortAlphabetically();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showStatus("Armazenamento cheio. Use 'Salvar Cópia com Capas' no menu ⋮ para guardar suas alterações.");
+    }
+  }
+
+  function showStatus(msg, timeout = 4500) {
+    const bar = document.getElementById("statusBar");
+    bar.textContent = msg;
+    bar.style.display = "block";
+    if (timeout > 0) {
+      clearTimeout(bar._timer);
+      bar._timer = setTimeout(() => { bar.style.display = "none"; }, timeout);
+    }
+  }
+
+  function toggleMenu(e) {
+    e.stopPropagation();
+    const dd = document.getElementById("mainDropdown");
+    const btn = document.getElementById("menuToggleBtn");
+    const isOpen = dd.classList.toggle("open");
+    btn.classList.toggle("active", isOpen);
+  }
+
+  function menuAction(fn) {
+    document.getElementById("mainDropdown").classList.remove("open");
+    document.getElementById("menuToggleBtn").classList.remove("active");
+    fn();
+  }
+
+  document.addEventListener("click", (e) => {
+    const wrapper = document.querySelector(".menu-wrapper");
+    if (wrapper && !wrapper.contains(e.target)) {
+      document.getElementById("mainDropdown").classList.remove("open");
+      document.getElementById("menuToggleBtn").classList.remove("active");
+    }
+  });
+
+  function toggleManageMode() {
+    manageMode = !manageMode;
+    document.body.classList.toggle("manage-mode", manageMode);
+    const btn = document.getElementById("toggleManageBtn");
+    btn.textContent = manageMode ? "✅ Concluir Edição" : "✏️ Editar Capas e Remover";
+  }
+
+  function render() {
+    sortAlphabetically();
+    const container = document.getElementById("catalogContainer");
+    container.innerHTML = "";
+
+    state.platforms.forEach(consoleName => {
+      const items = state.games
+        .map((g, idx) => ({ ...g, _idx: idx }))
+        .filter(g => g.console === consoleName);
+
+      const section = document.createElement("section");
+      section.className = "console-row";
+
+      section.innerHTML = `
+        <div class="row-header">
+          <div class="row-title">
+            <span>${consoleName}</span>
+          </div>
+          <button class="row-del-btn" onclick="removePlatform('${consoleName.replace(/'/g, "\'")}')">🗑️ Remover plataforma</button>
+        </div>
+        <div class="cards-track"></div>
+      `;
+
+      const track = section.querySelector(".cards-track");
+      if (items.length === 0) {
+        track.innerHTML = `<div class="empty-platform-hint">Nenhum jogo nesta plataforma. Use o menu ⋮ para adicionar.</div>`;
+      } else {
+        items.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "game-card";
+          const fallbackSrc = makeFallbackSVG(item.title, item.console);
+          const imgSrc = item.cover && item.cover.trim() !== "" ? item.cover : fallbackSrc;
+          const scale = (item.zoom || 100) / 100;
+          const posX = item.posX ?? 50;
+          const posY = item.posY ?? 50;
+
+          card.innerHTML = `
+            <div class="cover-box">
+              <img src="${imgSrc}" alt="${item.title}"
+                   style="object-position: ${posX}% ${posY}%; transform: scale(${scale});"
+                   onerror="this.onerror=null; this.src='${fallbackSrc}';" />
+              <div class="card-actions">
+                <button class="icon-btn" title="Editar capa" onclick="openEditModal(${item._idx})">✏️</button>
+                <button class="icon-btn del" title="Remover jogo" onclick="removeGame(${item._idx})">🗑️</button>
+              </div>
+            </div>
+            <div class="game-info">
+              <div class="game-title" title="${item.title}">${item.title}</div>
+            </div>
+          `;
+          track.appendChild(card);
+        });
+      }
+
+      container.appendChild(section);
+    });
+  }
+
+  function populateConsoleSelect(selectedValue = "") {
+    const sel = document.getElementById("gameConsoleSelect");
+    let opts = state.platforms.map(p => `<option value="${p}" ${p === selectedValue ? "selected" : ""}>${p}</option>`).join("");
+    opts += `<option value="__NEW__">+ Criar nova plataforma...</option>`;
+    sel.innerHTML = opts;
+    onSelectConsoleChange();
+  }
+
+  function onSelectConsoleChange() {
+    const sel = document.getElementById("gameConsoleSelect");
+    const customInput = document.getElementById("gameConsoleCustom");
+    if (sel.value === "__NEW__") {
+      customInput.style.display = "block";
+    } else {
+      customInput.style.display = "none";
+      customInput.value = "";
+    }
+    updatePreview();
+  }
+
+  function openAddModal() {
+    document.getElementById("modalTitle").textContent = "Adicionar Jogo";
+    document.getElementById("editIndex").value = "-1";
+    document.getElementById("gameName").value = "";
+    populateConsoleSelect(state.platforms[0] || "__NEW__");
+    document.getElementById("gameCoverUrl").value = "";
+    document.getElementById("gameCoverFile").value = "";
+    document.getElementById("zoomRange").value = 100;
+    document.getElementById("posXRange").value = 50;
+    document.getElementById("posYRange").value = 50;
+    tempDataUrl = "";
+    updatePreview();
+    document.getElementById("gameModal").classList.add("open");
+  }
+
+  function openEditModal(idx) {
+    const g = state.games[idx];
+    document.getElementById("modalTitle").textContent = "Editar Jogo e Capa";
+    document.getElementById("editIndex").value = idx;
+    document.getElementById("gameName").value = g.title;
+    populateConsoleSelect(g.console);
+    document.getElementById("gameCoverFile").value = "";
+
+    if (g.cover && g.cover.startsWith("data:image/")) {
+      tempDataUrl = g.cover;
+      document.getElementById("gameCoverUrl").value = "";
+    } else {
+      tempDataUrl = "";
+      document.getElementById("gameCoverUrl").value = g.cover || "";
+    }
+
+    document.getElementById("zoomRange").value = g.zoom || 100;
+    document.getElementById("posXRange").value = g.posX ?? 50;
+    document.getElementById("posYRange").value = g.posY ?? 50;
+    updatePreview();
+    document.getElementById("gameModal").classList.add("open");
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  function onUrlInput() {
+    tempDataUrl = "";
+    updatePreview();
+  }
+
+  function onFileUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement("canvas");
+        const maxW = 360;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        tempDataUrl = canvas.toDataURL("image/jpeg", 0.85);
+        document.getElementById("gameCoverUrl").value = "";
+        updatePreview();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function getSelectedConsoleName() {
+    const sel = document.getElementById("gameConsoleSelect").value;
+    if (sel === "__NEW__") {
+      return document.getElementById("gameConsoleCustom").value.trim();
+    }
+    return sel;
+  }
+
+  function updatePreview() {
+    const name = document.getElementById("gameName").value.trim() || "Novo Jogo";
+    const cons = getSelectedConsoleName() || "Plataforma";
+    const url = document.getElementById("gameCoverUrl").value.trim();
+    const fallback = makeFallbackSVG(name, cons);
+    const preview = document.getElementById("previewImg");
+    preview.onerror = function() { this.onerror = null; this.src = fallback; };
+    preview.src = tempDataUrl || url || fallback;
+    updateTransform();
+  }
+
+  function updateTransform() {
+    const z = document.getElementById("zoomRange").value;
+    const x = document.getElementById("posXRange").value;
+    const y = document.getElementById("posYRange").value;
+    document.getElementById("zoomVal").textContent = z + "%";
+    document.getElementById("posXVal").textContent = x + "%";
+    document.getElementById("posYVal").textContent = y + "%";
+    const preview = document.getElementById("previewImg");
+    preview.style.transform = `scale(${z / 100})`;
+    preview.style.objectPosition = `${x}% ${y}%`;
+  }
+
+  function saveGame() {
+    const idx = parseInt(document.getElementById("editIndex").value, 10);
+    const title = document.getElementById("gameName").value.trim();
+    const consoleName = getSelectedConsoleName();
+    if (!title || !consoleName) {
+      alert("Preencha o nome do jogo e a plataforma.");
+      return;
+    }
+    if (!state.platforms.includes(consoleName)) {
+      state.platforms.push(consoleName);
+    }
+    const url = document.getElementById("gameCoverUrl").value.trim();
+    const cover = tempDataUrl || url || "";
+    const entry = {
+      console: consoleName,
+      title: title,
+      cover: cover,
+      zoom: parseInt(document.getElementById("zoomRange").value, 10),
+      posX: parseInt(document.getElementById("posXRange").value, 10),
+      posY: parseInt(document.getElementById("posYRange").value, 10)
+    };
+    if (idx >= 0) {
+      state.games[idx] = entry;
+    } else {
+      state.games.push(entry);
+    }
+    persist();
+    render();
+    closeModal("gameModal");
+  }
+
+  function removeGame(idx) {
+    if (confirm(`Remover "${state.games[idx].title}" do catálogo?`)) {
+      state.games.splice(idx, 1);
+      persist();
+      render();
+    }
+  }
+
+  function openPlatformModal() {
+    document.getElementById("newPlatformName").value = "";
+    renderPlatformList();
+    document.getElementById("platformModal").classList.add("open");
+  }
+
+  function renderPlatformList() {
+    sortAlphabetically();
+    const list = document.getElementById("platformListContainer");
+    if (state.platforms.length === 0) {
+      list.innerHTML = `<p style="color:var(--muted);font-size:0.85rem;">Nenhuma plataforma cadastrada.</p>`;
+      return;
+    }
+    list.innerHTML = state.platforms.map(p => {
+      return `
+        <div class="platform-list-item">
+          <div>
+            <strong>${p}</strong>
+          </div>
+          <button class="btn btn-danger" style="padding:5px 10px;font-size:0.78rem;" onclick="removePlatform('${p.replace(/'/g, "\'")}')">Remover</button>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function addPlatform() {
+    const input = document.getElementById("newPlatformName");
+    const name = input.value.trim();
+    if (!name) return;
+    if (state.platforms.some(p => p.toLowerCase() === name.toLowerCase())) {
+      alert("Essa plataforma já existe.");
+      return;
+    }
+    state.platforms.push(name);
+    input.value = "";
+    persist();
+    renderPlatformList();
+    render();
+  }
+
+  function removePlatform(platformName) {
+    const count = state.games.filter(g => g.console === platformName).length;
+    const msg = count > 0
+      ? `Remover a plataforma "${platformName}" e os ${count} jogos dela?`
+      : `Remover a plataforma "${platformName}"?`;
+    if (confirm(msg)) {
+      state.platforms = state.platforms.filter(p => p !== platformName);
+      state.games = state.games.filter(g => g.console !== platformName);
+      persist();
+      renderPlatformList();
+      render();
+    }
+  }
+
+  async function urlToBase64(url, fallbackSvg) {
+    if (!url) return fallbackSvg;
+    if (url.startsWith("data:")) return url;
+    try {
+      const resp = await fetch(url, { mode: "cors" });
+      if (!resp.ok) return fallbackSvg;
+      const blob = await resp.blob();
+      return await new Promise((resolve) => {
+        const img = new Image();
+        const objUrl = URL.createObjectURL(blob);
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 300;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(objUrl);
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objUrl);
+          resolve(fallbackSvg);
+        };
+        img.src = objUrl;
+      });
+    } catch (e) {
+      return fallbackSvg;
+    }
+  }
+
+  async function downloadStandaloneOffline() {
+    showStatus("Salvando todas as capas dentro do arquivo...", 0);
+
+    sortAlphabetically();
+    const packedGames = [];
+    for (let i = 0; i < state.games.length; i++) {
+      const g = state.games[i];
+      const fallback = makeFallbackSVG(g.title, g.console);
+      const embeddedCover = await urlToBase64(g.cover, fallback);
+      packedGames.push({ ...g, cover: embeddedCover });
+    }
+
+    state.games = packedGames;
+    persist();
+    render();
+
+    const docClone = document.documentElement.cloneNode(true);
+    docClone.body.classList.remove("manage-mode");
+    const seedNode = docClone.querySelector("#catalog-seed");
+    seedNode.textContent = JSON.stringify(state);
+    const clonedStatus = docClone.querySelector("#statusBar");
+    if (clonedStatus) clonedStatus.style.display = "none";
+
+    const finalHtml = "<!DOCTYPE html>\n" + docClone.outerHTML;
+    const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "index.html";
+    a.click();
+
+    showStatus("Pronto! Arquivo index.html baixado com todas as capas salvas.");
+  }
+
+  init();
+</script>
+</body>
+</html>
